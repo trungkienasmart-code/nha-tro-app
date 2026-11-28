@@ -32,11 +32,11 @@
         if (!t) return [];
         const thu12 = d.value.thu_chi_12_thang.map(function (x) { return x.thu; });
         const ln12 = d.value.thu_chi_12_thang.map(function (x) { return x.loi_nhuan; });
-        let so = 'Chưa có kỳ trước để so sánh';
+        let so = '';
         let soCls = '';
         if (t.so_voi_ky_truoc_pct !== null && t.so_voi_ky_truoc_pct !== undefined) {
           const p = t.so_voi_ky_truoc_pct;
-          so = (p >= 0 ? '▲ ' : '▼ ') + Math.abs(p) + '% so kỳ trước';
+          so = (p >= 0 ? '▲ ' : '▼ ') + Math.abs(p) + '% so kỳ trước · ';
           soCls = p >= 0 ? 'up' : 'down';
         }
         return [
@@ -44,7 +44,7 @@
           { lb: 'Đang thuê', vl: t.dang_thue, sb: 'Lấp đầy ' + t.lap_day + '% · ' + t.so_khach_o + ' khách', tone: 'green', icon: 'house', prog: t.lap_day },
           { lb: 'Phòng trống', vl: t.phong_trong, sb: 'Sẵn sàng cho thuê', tone: 'blue', icon: 'door-open' },
           { lb: 'HĐ sắp hết hạn', vl: t.hd_sap_het, sb: (t.hd_qua_han ? t.hd_qua_han + ' HĐ quá hạn' : 'Không có HĐ quá hạn') + ' · ' + nhac.value + ' ngày tới', tone: 'orange', icon: 'hourglass' },
-          { lb: 'Đã thu kỳ ' + ky.value, vl: U.fmtTr(t.da_thu_ky), sb: so + ' · ' + t.phong_chua_thu + ' phòng chưa thu', subCls: soCls, tone: 'yellow', icon: 'wallet', spark: thu12, sparkColor: '#ee8a2b' },
+          { lb: 'Đã thu kỳ ' + ky.value, vl: U.fmtTr(t.da_thu_ky), sb: so + t.phong_chua_thu + ' phòng chưa thu', subCls: soCls, tone: 'yellow', icon: 'wallet', spark: thu12, sparkColor: '#ee8a2b' },
           { lb: 'Lợi nhuận ' + ky.value, vl: U.fmtTr(t.loi_nhuan), sb: 'Thu ' + U.fmtTr(t.thu_thang) + ' · chi ' + U.fmtTr(t.chi_thang), tone: 'green', icon: 'trending-up', spark: ln12, sparkColor: '#1f9d63' }
         ];
       });
@@ -89,11 +89,17 @@
           ]
         };
       });
-      const thuChiOpt = {
+      /* Trục tung: khi chưa có số liệu vẫn có thang 0–1 triệu (không bị lặp số 0, 1) và chỉ hiện số tròn */
+      const thuChiOpt = computed(function () {
+        const a = d.value && d.value.thu_chi_12_thang || [];
+        const mx = Math.max.apply(null, a.map(function (x) { return Math.max(x.thu, x.chi, x.loi_nhuan); }).concat([0]));
+        return thuChiTuyChon(mx > 0 ? undefined : 1000000);
+      });
+      function thuChiTuyChon(suggestedMax) { return {
         interaction: { mode: 'index', intersect: false },
         plugins: { legend: { display: true, position: 'bottom', labels: { boxWidth: 9, boxHeight: 9, usePointStyle: true, font: { size: 11 } } }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': ' + tien(c.parsed.y); } } } },
-        scales: { x: { grid: { display: false }, ticks: { font: { size: 10.5 }, color: '#7b8794' } }, y: Object.assign(truc(), { ticks: { color: '#7b8794', font: { size: 11 }, callback: function (v) { return U.fmtTr(v); } } }) }
-      };
+        scales: { x: { grid: { display: false }, ticks: { font: { size: 10.5 }, color: '#7b8794' } }, y: Object.assign(truc(), { suggestedMax: suggestedMax, ticks: { color: '#7b8794', font: { size: 11 }, callback: function (v) { return Number.isInteger(v) ? U.fmtTr(v) : ''; } } }) }
+      }; }
 
       const chiPhi = computed(function () {
         const c = d.value && d.value.chi_phi_3_thang;
@@ -144,7 +150,7 @@
           </div>
 
           <div class="kpis">
-            <div v-for="k in kpis" :key="k.lb" class="kpi" :class="'t-' + k.tone">
+            <div v-for="k in kpis" :key="k.lb" class="kpi" :class="['t-' + k.tone, { 'has-spark': k.spark }]">
               <div class="lb">{{ k.lb }}</div>
               <div class="vl">{{ k.vl }}</div>
               <div class="sb"><span :class="k.subCls">{{ k.sb }}</span></div>

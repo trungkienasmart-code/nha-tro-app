@@ -147,6 +147,7 @@ table.tbl { width: 100%; border-collapse: collapse; }
 .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 14px; }
 .kpi { position: relative; padding: 13px 14px 12px; border-radius: var(--radius); border: 1px solid var(--line); overflow: hidden; min-height: 118px; background: #fff; }
 .kpi .lb { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #4c5b6a; } .kpi .vl { font-size: 26px; font-weight: 700; margin: 4px 0 2px; letter-spacing: -.01em; } .kpi .sb { font-size: 11.5px; color: var(--muted); }
+.kpi.has-spark { padding-bottom: 34px; }
 .kpi .ic { position: absolute; right: 12px; top: 12px; width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; color: #fff; }
 .kpi.t-teal { background: linear-gradient(135deg, #fff 55%, #dff3ef); } .kpi.t-teal .ic { background: var(--teal-600); }
 .kpi.t-green { background: linear-gradient(135deg, #fff 55%, #dcf3e5); } .kpi.t-green .ic { background: var(--green); }
@@ -193,3 +194,10 @@ table.tbl { width: 100%; border-collapse: collapse; }
 .room-edit { width: 100%; border-collapse: collapse; } .room-edit th { font-size: 11.5px; color: var(--muted); text-align: left; padding: 6px 4px; font-weight: 600; } .room-edit td { padding: 3px 3px; }
 .room-edit .inp { height: 32px; padding: 0 8px; }
 .placeholder-page { padding: 90px 20px; text-align: center; color: var(--muted); } .placeholder-page .ico { color: var(--gray); }
+
+/* ---------------- Khách thuê ---------------- */
+.cccd-box { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; }
+.cccd-img { display: grid; place-items: center; height: 190px; border-radius: 8px; background: #f3f6f8; overflow: hidden; }
+.cccd-img.rong { border: 1.5px dashed #cfd7de; background: #fafbfc; }
+.cccd-img img { max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; }
+.tep-row { padding: 8px 4px; border-bottom: 1px solid var(--line-2); }

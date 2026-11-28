@@ -80,5 +80,57 @@
     ['970431', 'Eximbank'], ['970440', 'SeABank'], ['970449', 'LPBank'], ['970428', 'Nam A Bank'], ['970425', 'ABBank']
   ];
 
+  /**
+   * Nén ảnh về khoảng 300 KB (JPEG) trước khi gửi: giảm cỡ cạnh dài và chất lượng dần cho tới khi đủ nhỏ.
+   * Trả { du_lieu: base64 (không có "data:"), mime, kb }.
+   */
+  U.nenAnh = function (file, mucTieuKb) {
+    mucTieuKb = mucTieuKb || 300;
+    return new Promise(function (resolve, reject) {
+      if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) { reject(new Error('Chỉ nhận ảnh JPG, PNG hoặc WEBP.')); return; }
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        if (!w || !h) { reject(new Error('Không đọc được ảnh này.')); return; }
+        const cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+        const bac = [[1600, 0.8], [1600, 0.7], [1400, 0.65], [1200, 0.6], [1000, 0.55], [800, 0.5], [640, 0.45]];
+        let data = '', kb = 0;
+        for (let i = 0; i < bac.length; i++) {
+          const r = Math.min(1, bac[i][0] / Math.max(w, h));
+          cv.width = Math.max(1, Math.round(w * r)); cv.height = Math.max(1, Math.round(h * r));
+          ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+          ctx.drawImage(img, 0, 0, cv.width, cv.height);
+          data = cv.toDataURL('image/jpeg', bac[i][1]);
+          kb = Math.round((data.length - data.indexOf(',') - 1) * 0.75 / 1024);
+          if (kb <= mucTieuKb) break;
+        }
+        if (kb > 1400) { reject(new Error('Ảnh vẫn quá lớn sau khi nén, hãy chọn ảnh khác.')); return; }
+        resolve({ du_lieu: data.slice(data.indexOf(',') + 1), mime: 'image/jpeg', kb: kb });
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Không đọc được ảnh này.')); };
+      img.src = url;
+    });
+  };
+
+  /** Đọc tệp (PDF...) thành base64, không nén. */
+  U.docBase64 = function (file) {
+    return new Promise(function (resolve, reject) {
+      const r = new FileReader();
+      r.onload = function () { const s = String(r.result); resolve(s.slice(s.indexOf(',') + 1)); };
+      r.onerror = function () { reject(new Error('Không đọc được tệp.')); };
+      r.readAsDataURL(file);
+    });
+  };
+
+  /** Tuổi từ ngày sinh yyyy-MM-dd */
+  U.tuoi = function (s) {
+    if (!/^\d{4}-\d{2}-\d{2}/.test(s || '')) return '';
+    const n = new Date(), y = +s.slice(0, 4), m = +s.slice(5, 7), d = +s.slice(8, 10);
+    let t = n.getFullYear() - y;
+    if (n.getMonth() + 1 < m || (n.getMonth() + 1 === m && n.getDate() < d)) t--;
+    return t >= 0 && t < 130 ? t : '';
+  };
+
   NT.util = U;
 })(window.NT = window.NT || {});
