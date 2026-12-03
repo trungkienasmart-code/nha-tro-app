@@ -42,7 +42,7 @@
           });
           const tang = {};
           ph.forEach(function (p) { (tang[p.tang || ''] = tang[p.tang || ''] || []).push(p); });
-          const ds = Object.keys(tang).sort(function (a, b) { return a.localeCompare(b, 'vi', { numeric: true }); }).map(function (t) { return { ten: t || 'Tầng', phong: tang[t] }; });
+          const ds = Object.keys(tang).sort(function (a, b) { return a.localeCompare(b, 'vi', { numeric: true }); }).map(function (t) { return { ten: /^\d+$/.test(t) ? 'Tầng ' + t : (t || 'Tầng'), phong: tang[t] }; });
           return { cs: c, tang: ds, soPhong: ph.length, trong: c.phong.filter(function (p) { return p.trang_thai === 'trong'; }).length };
         }).filter(function (b) { return !dangLoc.value || b.soPhong > 0; });
       });
@@ -105,7 +105,7 @@
           </div>
         </template>
 
-        <nt-modal v-if="chon" :title="'Phòng ' + chon.p.ten_phong + ' · ' + chon.cs.ten" icon="door-open" :width="620" @close="dong">
+        <nt-modal v-if="chon" :title="chon.p.ten_phong + ' · ' + chon.cs.ten" icon="door-open" :width="620" @close="dong">
           <dl class="kv">
             <dt>Trạng thái</dt><dd><span class="badge" :class="{ 'b-green': chon.p.trang_thai === 'dang_thue', 'b-yellow': chon.p.trang_thai === 'sap_het', 'b-red': chon.p.trang_thai === 'qua_han', 'b-blue': chon.p.trang_thai === 'trong', 'b-gray': chon.p.trang_thai === 'bao_tri' }">{{ TT[chon.p.trang_thai].ten }}</span> <span v-if="chon.p.chua_thu" class="badge b-red">Chưa thu kỳ {{ U.fmtKy(du.ky) }}</span></dd>
             <dt>Giá thuê</dt><dd>{{ U.fmtTien(chon.p.gia_thue) }}đ/tháng</dd>

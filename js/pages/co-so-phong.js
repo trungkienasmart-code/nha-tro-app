@@ -152,7 +152,7 @@
             <table class="tbl">
               <thead><tr><th>Mã</th><th>Tên cơ sở</th><th>Quản lý</th><th class="r">Số phòng</th><th class="r">Giá điện (đ/kWh)</th><th class="r">Giá nước</th><th class="r">Phí dịch vụ</th><th>SĐT</th><th></th></tr></thead>
               <tbody>
-                <tr v-for="c in ds" :key="c.id">
+                <tr v-for="c in ds" :key="c.id" :style="{ cursor: ghi ? 'pointer' : '' }" @click="ghi && mo(c)">
                   <td><b>{{ c.ma }}</b></td>
                   <td><b>{{ c.ten }}</b><div class="muted sm">{{ c.dia_chi }}</div></td>
                   <td>{{ c.quan_ly }}</td>
@@ -161,12 +161,11 @@
                   <td class="r">{{ U.fmtTien(c.gia_nuoc) }}đ{{ c.cach_tinh_nuoc === 'dau_nguoi' ? '/người' : (c.cach_tinh_nuoc === 'khoan' ? '/phòng' : '') }}</td>
                   <td class="r">{{ U.fmtTien(c.phi_dich_vu) }}đ</td>
                   <td>{{ c.sdt }}</td>
-                  <td style="position:relative;width:44px">
-                    <button v-if="ghi" class="icon-btn" aria-label="Thao tác" @click.stop="menuMo = menuMo === c.id ? '' : c.id"><nt-icon name="ellipsis-vertical" /></button>
-                    <div v-if="menuMo === c.id" class="menu-pop" @click.stop>
-                      <button @click="mo(c)"><nt-icon name="pencil" :size="15" /> Sửa</button>
-                      <button class="danger" @click="xoa(c)"><nt-icon name="trash-2" :size="15" /> Xoá</button>
-                    </div>
+                  <td class="nowrap" style="width:84px">
+                    <template v-if="ghi">
+                      <button class="icon-btn" :aria-label="'Sửa cơ sở ' + c.ten" title="Sửa" @click.stop="mo(c)"><nt-icon name="pencil" :size="16" /></button>
+                      <button class="icon-btn" :aria-label="'Xoá cơ sở ' + c.ten" title="Xoá" @click.stop="xoa(c)"><nt-icon name="trash-2" :size="16" /></button>
+                    </template>
                   </td>
                 </tr>
                 <tr v-if="!ds.length"><td colspan="9"><div class="empty"><nt-icon name="building-2" :size="32" /><div>Chưa có cơ sở nào{{ tim ? ' khớp từ khoá' : '' }}.</div></div></td></tr>

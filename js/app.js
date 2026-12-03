@@ -20,7 +20,7 @@
     'tong-quan': { tieu: 'Tổng quan', nhom: 'Tổng quan', comp: 'TongQuan' },
     'so-do': { tieu: 'Sơ đồ phòng', nhom: 'Tổng quan', comp: 'SoDo' },
     'khach': { tieu: 'Khách thuê', nhom: 'Nghiệp vụ', comp: 'Khach' },
-    'hop-dong': { tieu: 'Hợp đồng', nhom: 'Nghiệp vụ', comp: 'SapCo' },
+    'hop-dong': { tieu: 'Hợp đồng', nhom: 'Nghiệp vụ', comp: 'HopDong' },
     'thu-tien': { tieu: 'Thu tiền', nhom: 'Nghiệp vụ', comp: 'SapCo' },
     'thu-chi': { tieu: 'Thu chi', nhom: 'Nghiệp vụ', comp: 'SapCo' },
     'co-so': { tieu: 'Cơ sở & phòng', nhom: 'Danh mục', comp: 'CoSoPhong' },
@@ -210,7 +210,7 @@
   app.component('nt-icon', C.NtIcon).component('nt-modal', C.NtModal).component('nt-chart', C.NtChart).component('nt-money', C.NtMoney)
      .component('nt-spark', C.NtSpark).component('nt-toasts', C.NtToasts).component('nt-confirm', C.NtConfirm).component('nt-doi-mat-khau', C.NtDoiMatKhau);
   /* Các trang phải đăng ký toàn cục để <component :is="..."> trong khung tìm thấy được */
-  app.component('TongQuan', NT.pages.TongQuan).component('SoDo', NT.pages.SoDo).component('CoSoPhong', NT.pages.CoSoPhong).component('Khach', NT.pages.Khach).component('SapCo', NT.pages.SapCo);
+  app.component('TongQuan', NT.pages.TongQuan).component('SoDo', NT.pages.SoDo).component('CoSoPhong', NT.pages.CoSoPhong).component('Khach', NT.pages.Khach).component('HopDong', NT.pages.HopDong).component('SapCo', NT.pages.SapCo);
   app.config.errorHandler = function (err) { console.error(err); S.toast('Có lỗi hiển thị: ' + (err && err.message ? err.message : err), 'err'); };
   app.mount('#app');
 })(window.NT = window.NT || {});

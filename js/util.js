@@ -88,28 +88,33 @@
     mucTieuKb = mucTieuKb || 300;
     return new Promise(function (resolve, reject) {
       if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) { reject(new Error('Chỉ nhận ảnh JPG, PNG hoặc WEBP.')); return; }
-      const url = URL.createObjectURL(file), img = new Image();
-      img.onload = function () {
-        URL.revokeObjectURL(url);
-        const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-        if (!w || !h) { reject(new Error('Không đọc được ảnh này.')); return; }
-        const cv = document.createElement('canvas'), ctx = cv.getContext('2d');
-        const bac = [[1600, 0.8], [1600, 0.7], [1400, 0.65], [1200, 0.6], [1000, 0.55], [800, 0.5], [640, 0.45]];
-        let data = '', kb = 0;
-        for (let i = 0; i < bac.length; i++) {
-          const r = Math.min(1, bac[i][0] / Math.max(w, h));
-          cv.width = Math.max(1, Math.round(w * r)); cv.height = Math.max(1, Math.round(h * r));
-          ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
-          ctx.drawImage(img, 0, 0, cv.width, cv.height);
-          data = cv.toDataURL('image/jpeg', bac[i][1]);
-          kb = Math.round((data.length - data.indexOf(',') - 1) * 0.75 / 1024);
-          if (kb <= mucTieuKb) break;
-        }
-        if (kb > 1400) { reject(new Error('Ảnh vẫn quá lớn sau khi nén, hãy chọn ảnh khác.')); return; }
-        resolve({ du_lieu: data.slice(data.indexOf(',') + 1), mime: 'image/jpeg', kb: kb });
+      /* Đọc ra data URL (không dùng blob: vì chính sách bảo mật của trang chỉ cho ảnh từ data: và https:) */
+      const rd = new FileReader();
+      rd.onerror = function () { reject(new Error('Không đọc được tệp ảnh.')); };
+      rd.onload = function () {
+        const img = new Image();
+        img.onerror = function () { reject(new Error('Không đọc được ảnh này. Hãy thử ảnh JPG hoặc PNG khác.')); };
+        img.onload = function () {
+          const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          if (!w || !h) { reject(new Error('Không đọc được ảnh này.')); return; }
+          const cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+          const bac = [[1600, 0.8], [1600, 0.7], [1400, 0.65], [1200, 0.6], [1000, 0.55], [800, 0.5], [640, 0.45]];
+          let data = '', kb = 0;
+          for (let i = 0; i < bac.length; i++) {
+            const r = Math.min(1, bac[i][0] / Math.max(w, h));
+            cv.width = Math.max(1, Math.round(w * r)); cv.height = Math.max(1, Math.round(h * r));
+            ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+            ctx.drawImage(img, 0, 0, cv.width, cv.height);
+            data = cv.toDataURL('image/jpeg', bac[i][1]);
+            kb = Math.round((data.length - data.indexOf(',') - 1) * 0.75 / 1024);
+            if (kb <= mucTieuKb) break;
+          }
+          if (kb > 1400) { reject(new Error('Ảnh vẫn quá lớn sau khi nén, hãy chọn ảnh khác.')); return; }
+          resolve({ du_lieu: data.slice(data.indexOf(',') + 1), mime: 'image/jpeg', kb: kb });
+        };
+        img.src = String(rd.result);
       };
-      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Không đọc được ảnh này.')); };
-      img.src = url;
+      rd.readAsDataURL(file);
     });
   };
 
@@ -131,6 +136,27 @@
     if (n.getMonth() + 1 < m || (n.getMonth() + 1 === m && n.getDate() < d)) t--;
     return t >= 0 && t < 130 ? t : '';
   };
+
+  /** Cộng n tháng vào ngày yyyy-MM-dd (kẹp ngày cuối tháng), trả yyyy-MM-dd. */
+  U.congThang = function (s, n) {
+    if (!/^\d{4}-\d{2}-\d{2}/.test(s || '')) return '';
+    const y = +s.slice(0, 4), m = +s.slice(5, 7) - 1, d = +s.slice(8, 10);
+    const t = m + n, Y = y + Math.floor(t / 12), M = ((t % 12) + 12) % 12;
+    const cuoi = new Date(Date.UTC(Y, M + 1, 0)).getUTCDate();
+    return Y + '-' + U.pad2(M + 1) + '-' + U.pad2(Math.min(d, cuoi));
+  };
+  /** Cộng n ngày (có thể âm) vào ngày yyyy-MM-dd. */
+  U.congNgay = function (s, n) {
+    if (!/^\d{4}-\d{2}-\d{2}/.test(s || '')) return '';
+    const d = new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) + n * 86400000);
+    return d.getUTCFullYear() + '-' + U.pad2(d.getUTCMonth() + 1) + '-' + U.pad2(d.getUTCDate());
+  };
+  U.soNgay = function (a, b) {   // b - a (ngày)
+    const f = function (s) { return Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)); };
+    return Math.round((f(b) - f(a)) / 86400000);
+  };
+  U.HINH_THUC = { tien_mat: 'Tiền mặt', chuyen_khoan: 'Chuyển khoản' };
+  U.TT_HOP_DONG = { hieu_luc: ['Hiệu lực', 'b-green'], sap_het: ['Sắp hết hạn', 'b-orange'], qua_han: ['Quá hạn', 'b-red'], thanh_ly: ['Đã thanh lý', 'b-gray'] };
 
   NT.util = U;
 })(window.NT = window.NT || {});
