@@ -10,6 +10,22 @@
 const MS_NGAY = 86400000;
 const MAU_QR_HOP_LE = ['compact2', 'compact', 'qr_only', 'print'];
 
+/** Mã BIN → tên ngân hàng (để in trên hợp đồng/phiếu thu). Không có trong bảng thì giữ nguyên mã. */
+const NGAN_HANG_BIN = {
+  '970436': 'Vietcombank', '970415': 'VietinBank', '970418': 'BIDV', '970405': 'Agribank', '970422': 'MB Bank', '970407': 'Techcombank',
+  '970416': 'ACB', '970432': 'VPBank', '970423': 'TPBank', '970403': 'Sacombank', '970437': 'HDBank', '970441': 'VIB', '970443': 'SHB',
+  '970426': 'MSB', '970448': 'OCB', '970431': 'Eximbank', '970440': 'SeABank', '970449': 'LPBank', '970428': 'Nam A Bank', '970425': 'ABBank'
+};
+function tenNganHang_(ma) { ma = String(ma || '').trim(); return NGAN_HANG_BIN.hasOwnProperty(ma) ? NGAN_HANG_BIN[ma] : ma; }
+
+/** Gọi phòng cho đúng văn phạm: "P101" → "phòng P101"; "Phòng 4" → "Phòng 4" (không lặp chữ Phòng). */
+function goiPhong_(ten, vietHoa) {
+  ten = String(ten || '').trim();
+  const co = /^phòng\b/i.test(ten);
+  const s = co ? ten : 'phòng ' + ten;
+  return vietHoa ? s.charAt(0).toUpperCase() + s.slice(1) : s;   // tên đã có chữ "Phòng" thì giữ nguyên như chủ trọ đã đặt
+}
+
 /* ------------------------------ NGÀY ------------------------------ */
 
 function pad2_(n) { return (n < 10 ? '0' : '') + n; }
@@ -172,12 +188,13 @@ function tinhPhieu_(o) {
   const thuKhac = Math.round(o.thu_khac || 0);
   const giamTru = Math.round(o.giam_tru || 0);
 
-  const canThu = ph.tien + tienDien + tienNuoc + dichVu + thuKhac - giamTru;
+  const tienPhongKyTruoc = Math.round(o.tien_phong_them || 0);     // tiền phòng các kỳ trước chưa lập phiếu (tất toán gộp)
+  const canThu = ph.tien + tienPhongKyTruoc + tienDien + tienNuoc + dichVu + thuKhac - giamTru;
   const truCoc = Math.min(Math.max(Math.round(o.tru_coc_toi_da || 0), 0), Math.max(canThu, 0));
   const tong = canThu - truCoc;
   return {
     tu_ngay: ph.tu_ngay, den_ngay: ph.den_ngay, so_ngay_o: ph.so_ngay, nguyen_ky: ph.nguyen_ky,
-    tien_phong: ph.tien,
+    tien_phong: ph.tien + tienPhongKyTruoc, tien_phong_ky_truoc: tienPhongKyTruoc,
     so_dien: soDien, don_gia_dien: cs.gia_dien, tien_dien: tienDien,
     so_nuoc: soNuoc, don_gia_nuoc: cs.gia_nuoc, tien_nuoc: tienNuoc,
     dich_vu: dichVu, thu_khac: thuKhac, giam_tru: giamTru,

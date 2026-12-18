@@ -155,6 +155,21 @@
     const f = function (s) { return Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)); };
     return Math.round((f(b) - f(a)) / 86400000);
   };
+  /** Danh sách n kỳ gần nhất (kỳ hiện tại trước): [{ v:'2026-12', t:'12/2026' }] */
+  U.dsKy = function (n) {
+    const r = []; let y = +U.thangHienTai().slice(0, 4), m = +U.thangHienTai().slice(5, 7);
+    for (let i = 0; i < n; i++) { r.push({ v: y + '-' + U.pad2(m), t: U.pad2(m) + '/' + y }); m--; if (m < 1) { m = 12; y--; } }
+    return r;
+  };
+  U.cuoiThang = function (ky) { const y = +ky.slice(0, 4), m = +ky.slice(5, 7); return ky + '-' + U.pad2(new Date(Date.UTC(y, m, 0)).getUTCDate()); };
+  /** Sao chép chữ vào bộ nhớ tạm; trả Promise<boolean>. */
+  U.copy = function (text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return false; });
+    return new Promise(function (resolve) {
+      const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} document.body.removeChild(t); resolve(ok);
+    });
+  };
   U.HINH_THUC = { tien_mat: 'Tiền mặt', chuyen_khoan: 'Chuyển khoản' };
   U.TT_HOP_DONG = { hieu_luc: ['Hiệu lực', 'b-green'], sap_het: ['Sắp hết hạn', 'b-orange'], qua_han: ['Quá hạn', 'b-red'], thanh_ly: ['Đã thanh lý', 'b-gray'] };
 

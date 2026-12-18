@@ -237,10 +237,10 @@
         const h = hd.value, cs = coSoList.value.filter(function (c) { return c.id === ct.value.coSo.id; })[0];
         tl.value = reactive({ id: h.id, so_hd: h.so_hd, phong: ct.value.phong.ten_phong, cachNuoc: cs ? (cs.cach_tinh_nuoc || 'm3') : 'm3', tien_coc: Number(h.tien_coc),
           ngay_tra: U.homNay(), dien_tra: '', nuoc_tra: '', doi: false, d_cu: '', d_moi: '', n_cu: '', n_moi: '', giam_tru: '', thu_khac: '', dich_vu: '', tru_coc: true,
-          hinh_thuc: 'tien_mat', ly_do: '', xem: null, qr: null, snap: '', loi: '', dang: false });
+          hinh_thuc: 'tien_mat', ly_do: '', gop: true, xem: null, qr: null, snap: '', loi: '', dang: false });
       }
       function payloadTl(f, xemTruoc) {
-        const p = { id: f.id, ngay_tra_phong: f.ngay_tra, chi_so_dien_tra: so(f.dien_tra), tru_coc: !!f.tru_coc, hinh_thuc: f.hinh_thuc, ly_do: f.ly_do, xem_truoc: !!xemTruoc };
+        const p = { id: f.id, ngay_tra_phong: f.ngay_tra, chi_so_dien_tra: so(f.dien_tra), tru_coc: !!f.tru_coc, hinh_thuc: f.hinh_thuc, ly_do: f.ly_do, gop_ky_truoc: !!f.gop, xem_truoc: !!xemTruoc };
         if (f.cachNuoc === 'm3') p.chi_so_nuoc_tra = so(f.nuoc_tra);
         if (so(f.giam_tru) >= 0) p.giam_tru = Number(f.giam_tru);
         if (so(f.thu_khac) >= 0) p.thu_khac = Number(f.thu_khac);
@@ -526,8 +526,13 @@
 
           <div v-if="tl.xem" class="card card-b mt-12" :style="{ opacity: tlDaDoi ? .5 : 1 }">
             <div v-if="tlDaDoi" class="err-text" style="margin:0 0 8px">Số liệu đã thay đổi, hãy bấm "Xem trước tất toán" lại.</div>
+            <div v-if="tl.xem.ky_chua_lap && tl.xem.ky_chua_lap.length" class="warn-box">
+              <b>Còn {{ tl.xem.ky_chua_lap.length }} kỳ chưa lập phiếu thu</b> trước kỳ trả phòng: {{ tl.xem.ky_chua_lap.map(k => U.fmtKy(k.ky)).join(', ') }} (tiền phòng {{ U.fmtTien(tl.xem.ky_chua_lap.reduce((s, k) => s + k.tien, 0)) }}đ). Nếu không gộp, khoản này sẽ không được thu.
+              <label class="check" style="margin-top:6px"><input type="checkbox" v-model="tl.gop"> Gộp tiền phòng các kỳ này vào phiếu tất toán</label>
+            </div>
             <table class="tbl"><tbody>
-              <tr><td>Tiền phòng <span class="muted sm" v-if="tl.xem.tinh.so_ngay_o">({{ tl.xem.tinh.so_ngay_o }} ngày: {{ U.fmtNgay(tl.xem.tinh.tu_ngay) }} → {{ U.fmtNgay(tl.xem.tinh.den_ngay) }})</span><span class="muted sm" v-if="tl.xem.da_thu_ca_ky">(kỳ {{ U.fmtKy(tl.xem.ky) }} đã thu đủ)</span></td><td class="r">{{ U.fmtTien(tl.xem.tinh.tien_phong) }}đ</td></tr>
+              <tr v-if="tl.xem.tinh.tien_phong_ky_truoc"><td>Tiền phòng các kỳ chưa lập phiếu <span class="muted sm">({{ tl.xem.ky_chua_lap.map(k => U.fmtKy(k.ky)).join(', ') }})</span></td><td class="r">{{ U.fmtTien(tl.xem.tinh.tien_phong_ky_truoc) }}đ</td></tr>
+              <tr><td>Tiền phòng <span class="muted sm" v-if="tl.xem.tinh.so_ngay_o">({{ tl.xem.tinh.so_ngay_o }} ngày: {{ U.fmtNgay(tl.xem.tinh.tu_ngay) }} → {{ U.fmtNgay(tl.xem.tinh.den_ngay) }})</span><span class="muted sm" v-if="tl.xem.da_thu_ca_ky">(kỳ {{ U.fmtKy(tl.xem.ky) }} đã thu đủ)</span></td><td class="r">{{ U.fmtTien(tl.xem.tinh.tien_phong - (tl.xem.tinh.tien_phong_ky_truoc || 0)) }}đ</td></tr>
               <tr><td>Tiền điện <span class="muted sm">({{ tl.xem.tinh.so_dien }} kWh × {{ U.fmtTien(tl.xem.tinh.don_gia_dien) }}đ)</span></td><td class="r">{{ U.fmtTien(tl.xem.tinh.tien_dien) }}đ</td></tr>
               <tr><td>Tiền nước <span class="muted sm" v-if="tl.cachNuoc === 'm3'">({{ tl.xem.tinh.so_nuoc }} m³ × {{ U.fmtTien(tl.xem.tinh.don_gia_nuoc) }}đ)</span></td><td class="r">{{ U.fmtTien(tl.xem.tinh.tien_nuoc) }}đ</td></tr>
               <tr><td>Phí dịch vụ</td><td class="r">{{ U.fmtTien(tl.xem.tinh.dich_vu) }}đ</td></tr>

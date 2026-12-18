@@ -134,6 +134,7 @@
           </div>
           <template #footer>
             <button class="btn" @click="dong">Đóng</button>
+            <button v-if="chon.p.hop_dong && chon.p.chua_thu && S.coTheGhi('phieu_thu_lap')" class="btn" @click="di('thu-tien', { hd: chon.p.hop_dong.id })"><nt-icon name="hand-coins" :size="15" /> Thu tiền</button>
             <button v-if="chon.p.hop_dong" class="btn btn-primary" @click="di('hop-dong', { id: chon.p.hop_dong.id })"><nt-icon name="file-text" :size="15" /> Xem hợp đồng</button>
             <button v-else-if="chon.p.trang_thai === 'trong' && S.coTheGhi('hop_dong_ghi')" class="btn btn-primary" @click="di('hop-dong', { lap: '1', phong: chon.p.id })"><nt-icon name="file-plus" :size="15" /> Lập hợp đồng</button>
           </template>
